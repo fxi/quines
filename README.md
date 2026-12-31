@@ -4,19 +4,25 @@ Tiny web pages that draw with their own source code: [fxi.io/quines](https://fxi
 
 ## Add one
 
-    vim projects/public/skull_2028.html
+One folder per quine:
+
+    projects/public/2028_skull/
+      index.html    the quine, alone
+      info.md       optional: how it works (or info.html for a full page)
+      ...           drafts and notes: the site ignores them
+
+    mkdir projects/public/2028_skull && vim projects/public/2028_skull/index.html
 
 Commit, push: it is online. There is no list to update.
 
-- **Name**: `<subject>_<year>[_<variant>].html`, in lowercase. It becomes the address: `/quines/skull_2028`.
-- **Explanation**, optional: `skull_2028.md` next to it, or `skull_2028.info.html` for a full page. It adds the `info` link.
-- **Short address**, optional: start the `.md` with
+- **Name**: `<year>_<subject>[_<variant>]`, in lowercase. It becomes the address: `/quines/2028_skull`.
+- **Short address**, optional: start `info.md` with
 
       ---
       alias: skull28
       ---
 
-- **Unlisted**: use `projects/unlisted/`. The page opens with its exact name or alias, and appears nowhere on the site. It is still readable in this repository.
+- **Unlisted**: use `projects/unlisted/`. The page opens with its full name or alias, and appears nowhere on the site. It is still readable in this repository.
 
 The site finds partial names too: `/quines/?skull`, `/quines/2027`.
 

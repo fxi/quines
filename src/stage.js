@@ -1,6 +1,8 @@
-// A running quine, scaled to fill whatever box it is given.
+// A running quine, centred and scaled in the box it is given.
 
 const PAD = 0.06;
+// Bigger than this, the characters stop reading as pixels
+const MAX_W = 480, MAX_H = 360;
 
 /** Where the characters are, in the quine's own pixels. */
 function measure(doc) {
@@ -19,7 +21,7 @@ export function createStage(box, url, title) {
     const doc = frame?.contentDocument, r = doc && measure(doc);
     if (!r || !box.clientWidth) return false;
     const { clientWidth: W, clientHeight: H } = box, pad = Math.min(W, H) * PAD;
-    const scale = Math.min((W - 2 * pad) / r.width, (H - 2 * pad) / r.height);
+    const scale = Math.min(Math.min(W - 2 * pad, MAX_W) / r.width, Math.min(H - 2 * pad, MAX_H) / r.height);
     frame.style.transform = `translate(${W / 2 - scale * (r.left + r.width / 2)}px, ${H / 2 - scale * (r.top + r.height / 2)}px) scale(${scale})`;
     // The page around the quine continues to the edges of the box
     box.style.background = doc.defaultView.getComputedStyle(doc.body).backgroundColor.replace("rgba(0, 0, 0, 0)", "#fff");

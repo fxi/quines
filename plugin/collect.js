@@ -1,9 +1,10 @@
-// Reads projects/: the files are the only source of truth, there is no list to maintain.
+// Reads projects/<public|unlisted>/<name>/: index.html, info.md or info.html. Other files are ignored.
+// The folders are the only source of truth, there is no list to maintain.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ID = /^[a-z0-9]+(_[a-z0-9]+)*$/;
-const YEAR = /^(19|20)\d\d$/;
+const YEAR = /^(19|20)\d\d_/;
 const RESERVED = ["q", "assets", "404", "index"];
 
 /** "---\nalias: a, b\n---\ntext" -> { aliases, body } */
@@ -22,29 +23,25 @@ export function collect(root) {
     names.set(name, file);
   };
   for (const kind of ["public", "unlisted"]) {
-    const dir = join(root, kind);
-    if (!existsSync(dir)) continue;
-    const files = readdirSync(dir).filter(f => !f.startsWith("."));
-    for (const f of files.filter(f => f.endsWith(".html") && !f.endsWith(".info.html"))) {
-      const id = f.slice(0, -5), path = join(dir, f), label = `projects/${kind}/${f}`;
+    if (!existsSync(join(root, kind))) continue;
+    for (const f of readdirSync(join(root, kind), { withFileTypes: true })) {
+      if (f.name.startsWith(".")) continue;
+      const id = f.name, dir = join(root, kind, id), label = `projects/${kind}/${id}`;
+      if (!f.isDirectory()) throw new Error(`${label}: each quine has its own folder, for example 2028_skull/index.html.`);
       claim(id, label);
-      const year = id.split("_").find(s => YEAR.test(s));
-      if (!year) throw new Error(`${label}: the name needs a year, for example ${id}_2027.html.`);
-      const md = files.includes(`${id}.md`), page = files.includes(`${id}.info.html`);
-      if (md && page) throw new Error(`${label}: keep either ${id}.md or ${id}.info.html, not both.`);
-      const { aliases, body } = md ? frontMatter(readFileSync(join(dir, `${id}.md`), "utf8")) : { aliases: [], body: "" };
+      if (!YEAR.test(id)) throw new Error(`${label}: the name starts with a year, for example 2028_skull.`);
+      const at = name => join(dir, name), path = at("index.html");
+      if (!existsSync(path)) throw new Error(`${label}: there is no index.html.`);
+      const md = existsSync(at("info.md")), page = existsSync(at("info.html"));
+      if (md && page) throw new Error(`${label}: keep either info.md or info.html, not both.`);
+      const { aliases, body } = md ? frontMatter(readFileSync(at("info.md"), "utf8")) : { aliases: [], body: "" };
       aliases.forEach(a => claim(a, label));
       items.push({
-        id, aliases, year: +year, listed: kind === "public", path,
+        id, aliases, year: parseInt(id), listed: kind === "public", path,
         // vim ends files with a newline: it is not part of the quine
         bytes: Buffer.byteLength(readFileSync(path, "utf8").trimEnd()),
-        info: page ? { page: join(dir, `${id}.info.html`) } : body.trim() ? { md: body } : null,
+        info: page ? { page: at("info.html") } : body.trim() ? { md: body } : null,
       });
-    }
-    for (const f of files) {
-      const id = f.replace(/\.(info\.html|html|md)$/, "");
-      if (f === id) throw new Error(`projects/${kind}/${f}: only .html, .md and .info.html files belong here.`);
-      if (!items.some(q => q.id === id)) throw new Error(`projects/${kind}/${f}: there is no ${id}.html next to it.`);
     }
   }
   return items.sort((a, b) => b.year - a.year || a.id.localeCompare(b.id));
