@@ -1,5 +1,5 @@
 ---
-alias: juju27
+alias: juju27, juju_2027_ny
 ---
 Happy new Year 2027 Juanita ♥
 
