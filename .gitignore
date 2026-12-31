@@ -1,0 +1,6 @@
+node_modules
+dist
+.DS_Store
+*.swp
+# the old folders, before they were sorted into projects/
+/quine_*/

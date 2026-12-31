@@ -1,0 +1,10 @@
+{
+  "name": "quines",
+  "description": "Tiny web pages that draw with their own source code",
+  "tags": ["quine", "javascript", "code golf"],
+  "year_init": 2021,
+  "year_last": 2026,
+  "repo": "https://github.com/fxi/quines",
+  "url": "https://fxi.io/quines/",
+  "featured": false
+}

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quine 2027, explained</title>
+<style>
+  :root { --red:#ff3d5e; --green:#35c46a; --blue:#5b8cff; --ink:#e8e8ee; --dim:#a0a0b0; --line:#2a2a36; }
+  * { box-sizing:border-box }
+  body { margin:0; background:#08080c; color:var(--ink); font:16px/1.6 system-ui,sans-serif }
+  main { max-width:920px; margin:auto; padding:48px 20px 80px }
+  h1 { font-size:2.2rem; line-height:1.15; margin:0 0 8px }
+  h2 { font-size:1.35rem; margin:64px 0 8px }
+  p { max-width:68ch; margin:8px 0 16px }
+  code, .mono { font-family:ui-monospace,Menlo,Consolas,monospace }
+  code { font-size:.92em; background:#181822; padding:1px 5px; border-radius:3px; overflow-wrap:anywhere }
+  .r { color:var(--red) } .g { color:var(--green) } .b { color:var(--blue) }
+  .live { height:230px; overflow:hidden; margin:24px 0; border:1px solid var(--line); background:#000 }
+  .live iframe { width:50%; height:115px; border:0; transform:scale(2); transform-origin:0 0 }
+  .scroll { overflow-x:auto }
+  canvas { display:block; background:#000 }
+  .parts { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); border-top:1px solid var(--line) }
+  .parts > * { padding:12px 0; border-bottom:1px solid var(--line); margin:0 }
+  .parts pre { font:14px/1.5 ui-monospace,Menlo,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; padding-right:24px; color:#ffd479 }
+  .controls { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; margin:16px 0 }
+  .controls label { display:flex; gap:6px; align-items:center }
+  .controls input[type=range] { width:220px }
+  button { font:inherit; color:inherit; background:#20202c; border:1px solid #444456; border-radius:4px; padding:4px 14px; cursor:pointer; min-width:80px }
+  .channels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px }
+  .channels canvas, #mix { width:100%; height:auto }
+  #font { width:100%; min-width:760px; height:auto }
+  .channels p { font-size:.93rem; margin:8px 0 }
+  table { border-collapse:collapse; margin:16px 0 }
+  td, th { text-align:left; padding:5px 22px 5px 0; border-bottom:1px solid var(--line); vertical-align:top }
+  th { color:var(--dim); font-weight:500 }
+  .on { color:var(--red); font-weight:700 }
+  .note { color:var(--dim); font-size:.93rem }
+  @media (max-width:640px) {
+    .parts { grid-template-columns:1fr }
+    .parts pre { border:0; padding-bottom:0 } .parts p { padding-top:4px }
+    .channels { grid-template-columns:1fr }
+    .live { height:175px } .live iframe { width:calc(100% / 1.4); height:125px; transform:scale(1.4) }
+  }
+</style>
+</head>
+<body>
+<main>
+<h1>Quine 2027, explained</h1>
+<p>280 characters of HTML that draw a scrolling HAPPY NEW YEAR 2027 under matrix rain, using their own source code as the canvas.</p>
+<div class="live"><iframe src="ny_2027_scroll.html" title="The live 2027 quine"></iframe></div>
+
+<h2>The big picture</h2>
+<p>Every 99 ms, a function turns <em>itself</em> into text, cuts that text into rows of 40 characters, and gives each character a background colour. Each character is one pixel of the picture.</p>
+<p>The text is black on a black page, so the code can only be read where a coloured pixel lights it up.</p>
+
+<h2>The source, piece by piece</h2>
+<p>Read top to bottom, the left column is the entire file.</p>
+<div class="parts" id="parts">
+<pre>&lt;body bgcolor=x onload='</pre><p><code>x</code> isn't a colour, and the old HTML colour parser turns it into black. <code>onload</code> runs the script without needing a <code>&lt;script&gt;</code> tag.</p>
+<pre>setInterval(f=X=&gt;</pre><p>Repeat a function, and keep it in <code>f</code> so it can refer to itself. <code>X</code> is never used: it's just shorter than <code>()</code>.</p>
+<pre>p.innerHTML=</pre><p>Redraw the page. Any element with an <code>id</code> becomes a global variable, so <code>p</code> is the <code>&lt;pre id=p&gt;</code> at the very end.</p>
+<pre>(t++,f+"")</pre><p><strong>The quine trick.</strong> Advance the clock, then add an empty string to the function: JavaScript converts it to its own source code.</p>
+<pre>.replace(/./g,(c,i)=&gt;</pre><p>A loop in disguise. For every character <code>c</code> at position <code>i</code>, return the HTML to put in its place. Column is <code>i%40</code>, row is <code>i/40</code>.</p>
+<pre>`${i%40?"":`\n`}</pre><p>Start a new line at every 40th character.</p>
+<pre>&lt;f style=background:rgb(${[</pre><p>An invented <code>&lt;f&gt;</code> tag that is never closed. Each one ends up nested in the one before, but its own background covers its parent's. The array turns into <code>r,g,b</code> text by itself.</p>
+<pre>"_D_@^E^@_EB@_EB@GTO@@_A^@_UQ@OPLPO@@GTO@_UQ@^E^@_EZ@@]UW@_Q_@]UW@AYG"</pre><p><strong class="r">Red: the message.</strong> This string is both the text and its font. It's decoded in the next section.</p>
+<pre>.charCodeAt(i%40+t&amp;127)</pre><p>Pick the letter column for this screen column. Adding <code>t</code> scrolls it. <code>&amp;127</code> wraps every 128 steps, and past the end of the string there is nothing to draw, which leaves a pause with only rain.</p>
+<pre>&gt;&gt;i/40&amp;1&amp;&amp;255,</pre><p>Take the bit for this row. A 1 becomes full red (255), a 0 stays 0. <code>&gt;&gt;</code> drops the decimals of <code>i/40</code>, so no <code>Math.floor</code> is needed.</p>
+<pre>i/40-t+i**3&lt;&lt;4&amp;127,</pre><p><strong class="g">Green: the rain.</strong> Brightness grows down the column, <code>-t</code> makes it fall, and <code>i**3</code> gives columns different starting points.</p>
+<pre>i]})&gt;`+c)</pre><p><strong class="b">Blue: the depth.</strong> Just the position in the code, so it grows from 0 at the top to 223 at the end. Then comes the character itself.</p>
+<pre>,t=99)'&gt;</pre><p>One value, two jobs: the delay in milliseconds, and the creation of the clock <code>t</code>.</p>
+<pre>&lt;pre id=p&gt;</pre><p>The screen. <code>&lt;pre&gt;</code> provides the fixed-width font and keeps the line breaks.</p>
+</div>
+
+<h2>A font hidden in a string</h2>
+<p>Each character of the message is one column of pixels. Its code, written in binary, says which are lit: the lowest bit is the top row. Here is the whole string, with its characters underneath.</p>
+<div class="scroll"><canvas id="font" role="img" aria-label="The message string drawn as pixels, spelling HAPPY NEW YEAR 2027"></canvas></div>
+<p>The letter H is <code>_D_</code>:</p>
+<div class="scroll"><table class="mono" id="hbits"></table></div>
+<p>All the characters come from the range 64 to 95, <code>@</code> to <code>_</code>. That leaves bit 5 always at zero, so row 5 stays free of letters. <code>@</code> is 64, with its five low bits empty: a gap.</p>
+
+<h2>Three effects, three colour channels</h2>
+<p>Red, green and blue are calculated separately. When rain crosses a letter, red and green add up to orange. Lower down, more blue turns the letters pink and the rain teal.</p>
+<div class="controls">
+  <button id="play">Pause</button>
+  <label>t <input type="range" id="time" min="0" max="127" value="0" aria-label="Time step"></label>
+  <span class="mono" id="tv"></span>
+</div>
+<div class="channels">
+  <div><canvas id="cr"></canvas><p><strong class="r">Red</strong>: message</p></div>
+  <div><canvas id="cg"></canvas><p><strong class="g">Green</strong>: rain</p></div>
+  <div><canvas id="cb"></canvas><p><strong class="b">Blue</strong>: position</p></div>
+</div>
+<div class="controls">
+  <span>Mix:</span>
+  <label class="r"><input type="checkbox" id="kr" checked> message</label>
+  <label class="g"><input type="checkbox" id="kg" checked> rain</label>
+  <label class="b"><input type="checkbox" id="kb" checked> position</label>
+</div>
+<canvas id="mix"></canvas>
+
+<h2>Why the rain is <code>i**3</code></h2>
+<p><code>&lt;&lt;4&amp;127</code> keeps three bits, so brightness has 8 levels and repeats every 8 steps. To look like rain, a column needs the same offset on every row, or the drops would break apart.</p>
+<p>The obvious way is to calculate from the column, with something like <code>i*i%38</code>. But one row down is <code>i+40</code>, and 40 is a multiple of 8, so <code>i**3</code> and <code>(i+40)**3</code> have the same last three bits. The offsets line up without calculating the column, which saved the last two characters.</p>
+
+<h2>Getting down to 280</h2>
+<table>
+<tr><th>Size</th><th>Version</th></tr>
+<tr><td>316</td><td>Giant letters and rain, coloured with <code>hsl()</code></td></tr>
+<tr><td>301</td><td><code>fontcolor()</code> instead: shorter, but thin and hard to read</td></tr>
+<tr><td>272</td><td><code>replace()</code> instead of a <code>for</code> loop</td></tr>
+<tr><td>295</td><td>Solid backgrounds: much better looking, but too long</td></tr>
+<tr><td>282</td><td>One effect per channel, instead of choosing between two colours</td></tr>
+<tr><td><strong>280</strong></td><td>40 columns and <code>i**3</code></td></tr>
+</table>
+<p class="note">Is it a real quine? It prints the complete source of its function, not the <code>&lt;body&gt;</code> wrapper around it, like the earlier cards in this series.</p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const M = "_D_@^E^@_EB@_EB@GTO@@_A^@_UQ@OPLPO@@GTO@_UQ@^E^@_EZ@@]UW@_Q_@]UW@AYG";
+// The function's own text, recovered from the annotated pieces above
+const file = [...document.querySelectorAll("#parts pre")].map(e => e.textContent).join("");
+const code = file.slice(file.indexOf("f=X") + 2, file.lastIndexOf(",t=99"));
+
+// Same formulas as the quine
+const red = (i, t) => M.charCodeAt(i%40+t&127)>>i/40&1&&255;
+const green = (i, t) => i/40-t+i**3<<4&127;
+const blue = i => i;
+
+function draw(id, t, color, text) {
+  const c = $(id), x = c.getContext("2d"), w = 22, h = 40;
+  if (c.width !== 880) { c.width = 880; c.height = 240; }
+  x.fillStyle = "#000"; x.fillRect(0, 0, 880, 240);
+  x.font = "32px ui-monospace,Menlo,Consolas,monospace"; x.textAlign = "center";
+  [...code].forEach((ch, i) => {
+    const X = i % 40 * w, Y = (i / 40 | 0) * h;
+    x.fillStyle = `rgb(${color(i, t)})`; x.fillRect(X, Y, w, h);
+    if (text) { x.fillStyle = "#000"; x.fillText(ch, X + w / 2, Y + 30); }
+  });
+}
+let t = 0, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+function render() {
+  draw("cr", t, (i, t) => [red(i, t), 0, 0]);
+  draw("cg", t, (i, t) => [0, green(i, t), 0]);
+  draw("cb", t, i => [0, 0, blue(i)]);
+  draw("mix", t, (i, t) => [$("kr").checked ? red(i, t) : 0, $("kg").checked ? green(i, t) : 0, $("kb").checked ? blue(i) : 0], true);
+  $("time").value = t; $("tv").textContent = t;
+}
+const label = () => $("play").textContent = playing ? "Pause" : "Play";
+$("play").onclick = () => { playing = !playing; label(); };
+$("time").oninput = e => { playing = false; label(); t = +e.target.value; render(); };
+for (const k of ["kr", "kg", "kb"]) $(k).onchange = render;
+setInterval(() => { if (playing) { t = t + 1 & 127; render(); } }, 99);
+
+{ // Font strip
+  const c = $("font"), x = c.getContext("2d"), s = 32;
+  c.width = M.length * s; c.height = 6 * s + 8;
+  x.font = "24px ui-monospace,Menlo,Consolas,monospace"; x.textAlign = "center";
+  [...M].forEach((ch, i) => {
+    for (let y = 0; y < 5; y++) {
+      x.fillStyle = ch.charCodeAt()>>y&1 ? "#ff3d5e" : "#15151d";
+      x.fillRect(i * s, y * s, s - 2, s - 2);
+    }
+    x.fillStyle = "#c8c8d4"; x.fillText(ch, i * s + s / 2 - 1, 6 * s - 4);
+  });
+}
+{ // Bits of the letter H
+  const H = [..."_D_"], row = (head, cells) => `<tr><th>${head}</th>${cells.join("")}</tr>`;
+  $("hbits").innerHTML = row("character", H.map(c => `<td>${c}</td>`)) + row("code", H.map(c => `<td>${c.charCodeAt()}</td>`)) +
+    [0,1,2,3,4].map(y => row(`row ${y} (bit ${y})`, H.map(c => c.charCodeAt()>>y&1 ? '<td class="on">1 █</td>' : "<td>0</td>"))).join("");
+}
+label(); render();
+</script>
+</body>
+</html>

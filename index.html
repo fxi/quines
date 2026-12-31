@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>quines</title>
+    <meta name="description" content="Tiny web pages that draw with their own source code." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main id="gallery">
+      <h1 class="sr">quines</h1>
+      <p id="note" role="status"></p>
+      <ul id="list"></ul>
+    </main>
+    <main id="viewer" hidden>
+      <div id="full" class="stage"></div>
+      <div id="panel" hidden></div>
+      <nav>
+        <a id="all" href="/quines/">all</a>
+        <span id="name"></span><span id="bytes"></span>
+        <a id="info" href="#info">info</a>
+      </nav>
+    </main>
+    <noscript>This gallery needs JavaScript, and so do the quines.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

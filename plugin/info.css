@@ -1,0 +1,14 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #000; color: #ccc; font: 16px/1.65 system-ui, sans-serif; }
+main { max-width: 44rem; margin: auto; padding: 40px 20px 96px; }
+h1, h2, code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; }
+h1 { margin: 0 0 24px; font-size: 1.4rem; font-weight: 400; color: #fff; }
+h2 { margin: 40px 0 8px; font-size: 1.05rem; font-weight: 600; color: #fff; }
+code { color: #fff; font-size: .9em; overflow-wrap: anywhere; }
+pre { overflow-x: auto; padding: 14px 0; border: solid #333; border-width: 1px 0; line-height: 1.5; }
+.source { white-space: pre-wrap; }
+a { color: inherit; }
+table { border-collapse: collapse; }
+td, th { padding: 5px 20px 5px 0; text-align: left; vertical-align: top; border-bottom: 1px solid #333; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
