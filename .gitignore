@@ -2,5 +2,6 @@ node_modules
 dist
 .DS_Store
 *.swp
-# the old folders, before they were sorted into projects/
+# the old folders, kept on this machine only
+/_archives/
 /quine_*/
